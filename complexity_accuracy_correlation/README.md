@@ -23,6 +23,7 @@ Uses only the Python standard library.
 | `branching_factor_from_tokens.py` | Average number of dependents per head, on the same tree |
 | `sentence_counts_from_tokens.py` | Clauses, verbs and NPs per sentence, and the verb/noun ratio |
 | `add_avg_dependency_distance.py` | Older single-metric script: adds an `avg_dependency_distance` column to one `results_per_type.csv`-style file. It does not handle the recursion-depth files, so use the script below instead |
+| `graph_measures/` | Graph-only complexity measures (tree height, diameter, Wiener index, Strahler number, ...) of the dependency graph, run through the same pipeline, plus tree visualisations. See `graph_measures/METRICS.md` |
 | `correlate_complexity_accuracy.py` | Loads every `*_per_type.csv`, computes all metrics for each type and writes the two result CSVs |
 | `results/per_type_complexity_accuracy.csv` | One row per (model, test set, type): `acc`, `n` and every metric |
 | `results/complexity_accuracy_correlations.csv` | Pearson r and Spearman rho with two-sided p-values for each metric against accuracy, grouped by model × test set, by model and pooled across everything |

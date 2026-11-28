@@ -43,7 +43,7 @@ from collections import defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from correlate_complexity_accuracy import (  # noqa: E402
-    METRICS,
+    METRICS as METRICS_DEFAULT,
     compute_metrics,
     corr_pvalue,
     pearson,
@@ -71,13 +71,16 @@ def fmt(v):
     return v
 
 
-def main():
-    if len(sys.argv) < 2:
-        print(__doc__, file=sys.stderr)
-        sys.exit(1)
-    in_path = sys.argv[1]
-    out_dir = sys.argv[2] if len(sys.argv) > 2 else "."
-    prefix = sys.argv[3] if len(sys.argv) > 3 else "allseeds_new"
+def run(in_path, out_dir=".", prefix="allseeds_new", metrics=None,
+        compute=compute_metrics, control=CONTROL):
+    """Write the per-type, correlation CSV and xlsx files for `in_path`.
+
+    `metrics` is the list of metric names and `compute(type_string)` returns
+    a dict with those keys; they default to the syntactic metrics of
+    correlate_complexity_accuracy.py. `control` names the metric the other
+    metrics are compared against in the per-metric xlsx sheets."""
+    METRICS = metrics if metrics is not None else METRICS_DEFAULT
+    CONTROL = control
     os.makedirs(out_dir, exist_ok=True)
 
     cache = {}
@@ -86,7 +89,7 @@ def main():
         for r in csv.DictReader(f):
             t = r["type"].strip()
             if t not in cache:
-                cache[t] = compute_metrics(t)
+                cache[t] = compute(t)
             row = {
                 "seed": seed_of(r["checkpoint"]),
                 "checkpoint": os.path.basename(r["checkpoint"]),
@@ -198,6 +201,16 @@ def main():
     print(f"{sum(len(v) for v in by_seed.values())} rows, {len(cache)} types, {len(seeds)} seeds")
     for p in (per_type_path, corr_path, xlsx_path):
         print("wrote", p)
+
+
+def main():
+    if len(sys.argv) < 2:
+        print(__doc__, file=sys.stderr)
+        sys.exit(1)
+    in_path = sys.argv[1]
+    out_dir = sys.argv[2] if len(sys.argv) > 2 else "."
+    prefix = sys.argv[3] if len(sys.argv) > 3 else "allseeds_new"
+    run(in_path, out_dir, prefix)
 
 
 if __name__ == "__main__":
